@@ -37,12 +37,12 @@ def make_student(fio, birthdate, group, gpa) -> dict:
             f"BIRTHDATE должно быть строкой 'YYYY-MM-DD', получено {type(birthdate).__name__}"
         )
     birthdate = birthdate.strip()
-    if len(birthdate) != 10:
-        raise ValueError(f"BIRTHDATE должна быть в формате 'YYYY-MM-DD', получено '{birthdate}'")
     try:
         birth = date.fromisoformat(birthdate)
     except ValueError:
         raise ValueError(f"Неверная дата '{birthdate}'. Ожидается существующая дата 'YYYY-MM-DD'")
+    if birth.isoformat() != birthdate:
+        raise ValueError(f"BIRTHDATE должна быть строго в формате 'YYYY-MM-DD', получено '{birthdate}'")
     if birth > date.today():
         raise ValueError("Дата рождения не может быть в будущем")
 
@@ -103,7 +103,8 @@ def validate_student(rec) -> None:
 ```python
 def student_age(rec, today=None) -> int:
     """Возвращает количество полных лет студента на дату today (по умолчанию сегодня)."""
-    today = today or date.today()
+    if today is None:
+        today = date.today()
     birth = date.fromisoformat(rec["birthdate"])
     if birth > today:
         raise ValueError("Дата рождения не может быть позже даты расчёта")

@@ -105,6 +105,8 @@ def student_age(rec, today=None) -> int:
     """Возвращает количество полных лет студента на дату today (по умолчанию сегодня)."""
     if today is None:
         today = date.today()
+    if type(today) is not date:
+        raise ValueError(f"today должен быть датой datetime.date, получено {type(today).__name__}")
     birth = date.fromisoformat(rec["birthdate"])
     if birth > today:
         raise ValueError("Дата рождения не может быть позже даты расчёта")

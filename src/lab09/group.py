@@ -13,25 +13,25 @@ from src.lab08.models import STUDENT_FIELDS, student_from_dict, validate_student
 
 def save_students(path, students):
     """
-    Сохраняет список студентов в CSV-файл.
-
-    Перед сохранением проверяет корректность каждой записи.
-    Создает CSV-файл с заголовками, соответствующими STUDENT_FIELDS.
-
-    Args:
-        path: Путь к CSV-файлу.
-        students: Список словарей с данными студентов.
+    Атомарно сохраняет список студентов в CSV-файл через временный файл.
     """
     for student in students:
         validate_student(student)
 
     path = Path(path)
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
 
-    with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=STUDENT_FIELDS)
-        writer.writeheader()
-        writer.writerows(students)
+    try:
+        with tmp_path.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=STUDENT_FIELDS)
+            writer.writeheader()
+            writer.writerows(students)
 
+        tmp_path.replace(path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
 
 def ensure_storage(path):
     """
